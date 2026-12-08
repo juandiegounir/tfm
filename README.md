@@ -2,49 +2,56 @@
 
 [![pruebas](https://github.com/juandiegounir/tfm/actions/workflows/pruebas.yml/badge.svg)](https://github.com/juandiegounir/tfm/actions/workflows/pruebas.yml)
 
-Repositorio de código del Trabajo Fin de Máster «Marco metodológico para la verificación criptográfica de la integridad y el orden de eventos en transacciones distribuidas con microservicios» (Máster Universitario en Ingeniería de Software y Sistemas Informáticos, UNIR).
+Repositorio del prototipo de referencia del Trabajo Fin de Máster «Marco metodológico para la verificación criptográfica de la integridad y el orden de eventos en transacciones distribuidas con microservicios» (Máster Universitario en Ingeniería de Software y Sistemas Informáticos, UNIR), con el que se obtuvieron los resultados del apartado 4.6 del trabajo.
 
 Autor: Juan Diego Medina Rojas.
 
-El documento del trabajo no reproduce código: cita los ficheros de este repositorio. La evaluación del trabajo y su ejemplo resuelto son pruebas ejecutables, y su informe es la evidencia de los resultados.
-
 ## Contenido
 
-```
-.github/workflows/pruebas.yml   Integración continua en Linux, Windows y macOS
-prototipo/                      Prototipo de referencia en TypeScript (Node.js 22)
-  src/                          Marco (algoritmos 1–4 y autómata M) y programa de evaluación
-  e2e/                          Pruebas de extremo a extremo en Gherkin (Cucumber)
-python/                         Implementación independiente del modelo criptográfico (RNF-01)
-```
+El repositorio contiene el código del prototipo en TypeScript, con las pruebas de extremo a extremo y los datos de prueba del caso de estudio; un programa de evaluación, y la implementación independiente del modelo criptográfico en Python. Su arquitectura y la correspondencia entre el modelo y el código se describen en el apartado 4.5 del trabajo.
 
-| Parte del trabajo | Dónde está en el repositorio |
-|---|---|
-| Ejemplo resuelto del caso de estudio (apartados 4.3.2–4.3.6) | [`prototipo/e2e/caracteristicas/08-ejemplo-resuelto.feature`](prototipo/e2e/caracteristicas/08-ejemplo-resuelto.feature) |
-| Escenarios y pruebas de la evaluación (apartado 4.6, tablas 11–13) | [`prototipo/e2e/caracteristicas/`](prototipo/e2e/caracteristicas) y [`prototipo/src/evaluacion.ts`](prototipo/src/evaluacion.ts) |
-| Comparación entre lenguajes (RNF-01, tabla 14) | [`python/vectores.py`](python/vectores.py) |
+```
+prototipo/      Prototipo en TypeScript, pruebas de extremo a extremo (Gherkin) y programa de evaluación
+python/         Implementación independiente del modelo criptográfico
+.github/        Integración continua en Linux, Windows y macOS
+```
 
 ## Reproducción
 
-Requisitos: Node.js 22 o superior y Python 3.10 o superior.
+Para reproducir la evaluación basta con clonar el repositorio y ejecutar en el directorio `prototipo`:
 
 ```bash
-cd prototipo
 npm install
-npm run probar       # tipos, ESLint, 50/50 escenarios E2E y 55/55 casos de la evaluación
-npm run vectores
-cd ../python
-python -m pip install -r requirements.txt
-python vectores.py   # 40/40 valores idénticos a los de TypeScript
+npm run probar
 ```
 
-El informe completo de las pruebas se genera en `prototipo/informes/e2e.html`. Los detalles están en [`prototipo/README.md`](prototipo/README.md) y [`python/README.md`](python/README.md).
+La orden comprueba los tipos, ejecuta el análisis estático, las pruebas de extremo a extremo y el programa de evaluación, y termina con error si algún resultado no coincide con el esperado.
 
-## Calidad del código
+La comparación con Python se ejecuta con `npm run vectores` en el directorio `prototipo` y, en el directorio `python`, con:
 
-- **Tipos**: TypeScript en modo estricto (`npm run tipos`).
-- **Análisis estático**: ESLint con typescript-eslint en sus conjuntos `strictTypeChecked` y `stylisticTypeChecked` (`npm run lint`), y Ruff para Python (`ruff check` y `ruff format --check`).
-- **Pruebas**: 50 escenarios de extremo a extremo en Gherkin, el programa de evaluación con 55 casos y la comparación de 40 vectores entre TypeScript y Python.
-- **Integración continua**: [`.github/workflows/pruebas.yml`](.github/workflows/pruebas.yml) ejecuta todo lo anterior en cada push en Linux, Windows y macOS y publica los informes como artefactos.
+```bash
+python -m pip install -r requirements.txt
+python vectores.py
+```
 
-Las claves Ed25519 del prototipo son claves de demostración derivadas de una semilla fija: sirven solo para reproducir los valores del documento y no deben usarse fuera de este contexto.
+La ejecución documentada se realizó con Node.js 22.23.5, TypeScript 5.9.3, tsx 4.23.15, Cucumber 13.3.0, ESLint 10.15.0, typescript-eslint 8.74.0, Ruff 0.16.9 y Python 3.13.
+
+## Datos de prueba
+
+Los datos de prueba son ficticios: una transacción de referencia con la ejecución normal, cuatro variantes con los reintentos y reversos de los escenarios 4 y 5, y nueve transacciones para las pruebas de reintentos y de llegada fuera de orden.
+
+Las claves Ed25519 son claves de demostración derivadas de una semilla fija y no deben utilizarse fuera de este contexto.
+
+## Puntos de referencia del periodo
+
+Valores completos de los puntos de referencia del periodo, calculados con SHA-256:
+
+| Valor | SHA-256 |
+|---|---|
+| A₅ de TX-2026-000123 | `8b811cdbda0385eeba1dd8b43e22f4a2c0870952b2afac908dacec0c0478d807` |
+| A₅ de TX-2026-000124 | `1e5c24675b6e3934ccd732b0bf284eb78cf0aedbcbab89fed2a3c36aba6ba3bd` |
+| A₅ de TX-2026-000125 | `04cec0287376b1c87b76a2d71be90b4edfdf040a2163efb6c769d370c62c2578` |
+| A₅ de TX-2026-000126 | `2677629033a1a5460e4d9217111938fe7d761ca3f731e44b1a2798d08a403c26` |
+| A₅ de TX-2026-000127 | `778cecc59f9322639f1e481bca3bf6367402d3ea0ca16b27b18ccf683523d36d` |
+| A₅ del historial reconstruido (escenario 6) | `39aceda05560f365ae8450a6975ddf1b6fb6310e3fcd78400568cfe092776a6d` |
+| Raíz del periodo | `b968809d7fd6ad3d3f88d79a1a2d5efca2dbc8c02890f8fe5d43607095187c60` |
