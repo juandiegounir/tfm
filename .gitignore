@@ -4,7 +4,8 @@ __pycache__/
 *.pyc
 .ruff_cache/
 
-# Informes en formato de máquina que se regeneran en cada ejecución;
-# la integración continua los publica como artefactos.
-prototipo/informes/e2e.json
-prototipo/informes/e2e.xml
+# Resultados que se generan al ejecutar las pruebas, la evaluación y los vectores;
+# la integración continua los vuelve a generar y publica como artefactos en cada ejecución.
+prototipo/informes/
+prototipo/resultados/
+prototipo/vectores/

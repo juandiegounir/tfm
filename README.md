@@ -15,22 +15,14 @@ El documento del trabajo no reproduce código: cita los ficheros de este reposit
 prototipo/                      Prototipo de referencia en TypeScript (Node.js 22)
   src/                          Marco (algoritmos 1–4 y autómata M) y programa de evaluación
   e2e/                          Pruebas de extremo a extremo en Gherkin (Cucumber)
-  informes/                     Informe y resumen de la última ejecución documentada de las pruebas E2E
-  resultados/                   Resultados del programa de evaluación
-  vectores/                     Vectores del caso de estudio para la comparación con Python
 python/                         Implementación independiente del modelo criptográfico (RNF-01)
-figuras/                        Fuentes y renderizados de las figuras del trabajo
 ```
 
 | Parte del trabajo | Dónde está en el repositorio |
 |---|---|
-| Modelo criptográfico (apartado 4.3, ecuaciones 1–10): cada ecuación con su función, uso y prueba | [`prototipo/MODELO.md`](prototipo/MODELO.md), sobre [`prototipo/src/marco.ts`](prototipo/src/marco.ts) y [`python/marco.py`](python/marco.py) |
 | Ejemplo resuelto del caso de estudio (apartados 4.3.2–4.3.6) | [`prototipo/e2e/caracteristicas/08-ejemplo-resuelto.feature`](prototipo/e2e/caracteristicas/08-ejemplo-resuelto.feature) |
-| Prototipo de referencia (apartado 4.5): algoritmos 1–4 y autómata M, del pseudocódigo al código (tabla 10) | [`prototipo/MODELO.md#algoritmos`](prototipo/MODELO.md#algoritmos) |
-| Datos de prueba del caso de estudio (entradas de las pruebas; apartado 4.6.2) | [`prototipo/e2e/DATOS.md`](prototipo/e2e/DATOS.md) |
 | Escenarios y pruebas de la evaluación (apartado 4.6, tablas 11–13) | [`prototipo/e2e/caracteristicas/`](prototipo/e2e/caracteristicas) y [`prototipo/src/evaluacion.ts`](prototipo/src/evaluacion.ts) |
 | Comparación entre lenguajes (RNF-01, tabla 14) | [`python/vectores.py`](python/vectores.py) |
-| Figuras 2 y 3 | [`figuras/`](figuras) |
 
 ## Reproducción
 
@@ -46,7 +38,7 @@ python -m pip install -r requirements.txt
 python vectores.py   # 40/40 valores idénticos a los de TypeScript
 ```
 
-El informe completo de las pruebas queda en `prototipo/informes/e2e.html`. Los detalles están en [`prototipo/README.md`](prototipo/README.md) y [`python/README.md`](python/README.md).
+El informe completo de las pruebas se genera en `prototipo/informes/e2e.html`. Los detalles están en [`prototipo/README.md`](prototipo/README.md) y [`python/README.md`](python/README.md).
 
 ## Calidad del código
 

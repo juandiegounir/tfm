@@ -1,10 +1,10 @@
 # Implementación independiente en Python (RNF-01)
 
-Implementación mínima del modelo criptográfico del marco, escrita a partir de las ecuaciones del apartado 4.3 del trabajo y no a partir del código TypeScript. Sirve para comprobar el requisito RNF-01: dos implementaciones independientes deben obtener los mismos resúmenes y firmas.
+Implementación mínima del modelo criptográfico del marco, escrita a partir de las ecuaciones del modelo y no a partir del código TypeScript. Sirve para comprobar el requisito RNF-01: dos implementaciones independientes deben obtener los mismos resúmenes y firmas.
 
 | Fichero | Contenido |
 |---|---|
-| `marco.py` | Codificación canónica (ec. 2), resumen del evento (ec. 3), acumulación (ec. 4 y 5), firmas Ed25519 (ec. 6), punto de referencia (ec. 8) y raíz de Merkle de RFC 9162 con su prueba de inclusión (ec. 9 y 10). |
+| `marco.py` | Codificación canónica, resumen del evento, acumulación, firmas Ed25519, punto de referencia y raíz de Merkle de RFC 9162 con su prueba de inclusión. |
 | `vectores.py` | Reconstruye las cinco transacciones del periodo del caso de estudio y compara 40 valores con los que exporta el prototipo TypeScript en `../prototipo/vectores/vectores.json`. |
 | `resultados.txt` | Salida de la comparación documentada. |
 | `ruff.toml` | Configuración del análisis estático con Ruff. |
@@ -30,6 +30,6 @@ ruff check .            # pycodestyle, pyflakes, isort, bugbear, pyupgrade, PEP 
 ruff format --check .   # formato
 ```
 
-Los nombres de una o dos letras en mayúscula (C, H, MTH, A0) siguen la notación de las ecuaciones del trabajo, por lo que `ruff.toml` desactiva para ellos las reglas de nombres de PEP 8.
+Los nombres de una o dos letras en mayúscula (C, H, MTH, A0) siguen la notación de las ecuaciones del modelo, por lo que `ruff.toml` desactiva para ellos las reglas de nombres de PEP 8.
 
 Ejecución documentada: Python 3.13.18, cryptography 50.0.1 y Ruff 0.16.9, frente a Node.js 22.23.5.

@@ -85,3 +85,4 @@ jobs:
           path: |
             prototipo/informes/
             prototipo/resultados/
+            prototipo/vectores/

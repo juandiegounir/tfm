@@ -1,34 +1,30 @@
 # Prototipo de referencia del marco
 
-Implementación en TypeScript del servicio emisor (algoritmo 1), el registro de evidencias (algoritmos 2 y 3), el testigo externo (raíz MTH de RFC 9162) y el verificador (algoritmo 4, pasos V1–V7) descritos en el capítulo 4 del trabajo. Las primitivas criptográficas (SHA-256 y Ed25519) proceden del módulo estándar `node:crypto`; el marco no usa bibliotecas externas.
+Implementación en TypeScript del servicio emisor (algoritmo 1), el registro de evidencias (algoritmos 2 y 3), el testigo externo (raíz MTH de RFC 9162) y el verificador (algoritmo 4, pasos V1–V7) del marco. Las primitivas criptográficas (SHA-256 y Ed25519) proceden del módulo estándar `node:crypto`; el marco no usa bibliotecas externas.
 
-El apartado 4.5 del trabajo describe este prototipo, y la evaluación (apartado 4.6) no se hace a mano: cada escenario, cada prueba y el ejemplo resuelto del apartado 4.3 son pruebas ejecutables cuyo informe es la evidencia de los resultados.
-
-## Del modelo al código
-
-[`MODELO.md`](MODELO.md) acompaña al apartado 4.3 del trabajo: para cada ecuación indica la función que la implementa (con enlace a sus líneas), cómo lo hace paso a paso, dónde se usa en el marco y qué prueba la comprueba, y relaciona cada línea del pseudocódigo de los algoritmos 1 a 4 con su código.
-
-## Datos de prueba
-
-Las transacciones, los eventos, los datos de negocio y las claves del caso de estudio son las entradas de las pruebas y están descritos en [`e2e/DATOS.md`](e2e/DATOS.md). El trabajo no los reproduce: remite a ese documento.
+La evaluación no se hace a mano: cada escenario, cada prueba y el ejemplo resuelto del caso de estudio son pruebas ejecutables cuyo informe es la evidencia de los resultados. Las transacciones, los eventos, los datos de negocio y las claves del caso de estudio están en los propios ficheros de prueba (`e2e/caracteristicas/`).
 
 ## Estructura
 
 ```
-src/marco.ts                Modelo (ecuaciones 1–10), componentes y verificador
-MODELO.md                   Del modelo al código: cada ecuación y cada línea del pseudocódigo, con su función
-src/evaluacion.ts           Programa de evaluación: 55 casos con su resultado esperado (tablas 12 y 13)
+src/marco.ts                Modelo criptográfico, componentes y verificador
+src/evaluacion.ts           Programa de evaluación: 55 casos con su resultado esperado
 src/vectores.ts             Exporta los vectores del caso de estudio para la implementación en Python
 e2e/caracteristicas/        Casos de prueba en Gherkin (español), uno por escenario o prueba
 e2e/pasos/pasos.ts          Pasos Dado / Cuando / Entonces sobre los componentes del marco
-e2e/pasos/ejemplo.ts        Pasos del ejemplo resuelto: comprueban cada valor intermedio del apartado 4.3
+e2e/pasos/ejemplo.ts        Pasos del ejemplo resuelto: comprueban cada valor intermedio
 e2e/soporte/mundo.ts        Mundo de cada escenario: registro, testigo y servicios nuevos en cada caso
 e2e/resumen.ts              Resume el informe de Cucumber en informes/resumen.md
 cucumber.mjs                Configuración de Cucumber
 eslint.config.mjs           Configuración del análisis estático (ESLint + typescript-eslint)
 tsconfig.json               Configuración de TypeScript (modo estricto)
-informes/                   e2e.html (informe completo) y resumen.md, que generan las pruebas E2E
-resultados/                 resultados.json y resultados.md, que genera el programa de evaluación
+```
+
+Al ejecutar se generan, fuera del control de versiones:
+
+```
+informes/                   e2e.html (informe completo), e2e.json, e2e.xml y resumen.md, de las pruebas E2E
+resultados/                 resultados.json y resultados.md, del programa de evaluación
 vectores/vectores.json      Vectores exportados que compara la implementación en Python
 ```
 
@@ -43,7 +39,7 @@ npm run tipos             # comprobación de tipos (tsc, modo estricto)
 npm run lint              # análisis estático con ESLint y typescript-eslint
 npm run lint:corregir     # corrige automáticamente lo que admite corrección
 npm run e2e               # 50 escenarios E2E (Cucumber); informe en informes/e2e.html
-npm run e2e -- --tags @RF-05   # solo los escenarios de un requisito, amenaza, supuesto o apartado
+npm run e2e -- --tags @RF-05   # solo los escenarios de un requisito, amenaza o supuesto
 npm run e2e:resumen       # resumen en informes/resumen.md
 npm run evaluar           # 55 casos; termina con código 1 si alguno no coincide
 npm run evaluar:detalle   # igual, mostrando el motivo de cada resultado
@@ -56,7 +52,7 @@ Las claves Ed25519 son de demostración: la semilla de cada una es H(«clave-dem
 
 ## Pruebas de extremo a extremo
 
-Cada escenario de la tabla 11 del trabajo, cada prueba de la tabla 13 y el ejemplo resuelto del apartado 4.3 son casos de prueba en Gherkin, escritos en español con *Dado / Cuando / Entonces*. Cada caso recorre el marco completo sobre los componentes del prototipo, sin simulaciones:
+Cada escenario, cada prueba y el ejemplo resuelto son casos de prueba en Gherkin, escritos en español con *Dado / Cuando / Entonces*. Cada caso recorre el marco completo sobre los componentes del prototipo, sin simulaciones:
 
 1. los servicios emiten y firman los eventos de la saga (algoritmo 1);
 2. el registro de evidencias los recibe en el orden de entrega indicado (algoritmo 2);
@@ -64,22 +60,22 @@ Cada escenario de la tabla 11 del trabajo, cada prueba de la tabla 13 y el ejemp
 4. el atacante, si lo hay, actúa sobre el historial conservado, una firma o el punto de referencia;
 5. el auditor ejecuta el verificador (algoritmo 4) con las evidencias disponibles.
 
-Cada escenario empieza con un registro, un testigo y unos servicios nuevos, de modo que es independiente de los demás. Las etiquetas enlazan cada caso con su requisito (`@RF-05`), amenaza (`@amenaza-alteración`), supuesto (`@supuesto-S3`), tabla (`@tabla-12`) o apartado (`@apartado-4.3.4`) del trabajo. El paso «fallan los pasos» exige exactamente el conjunto de pasos V1–V7 que detectan la manipulación, no solo el resultado global.
+Cada escenario empieza con un registro, un testigo y unos servicios nuevos, de modo que es independiente de los demás. Las etiquetas enlazan cada caso con su requisito (`@RF-05`), amenaza (`@amenaza-alteración`) o supuesto (`@supuesto-S3`). El paso «fallan los pasos» exige exactamente el conjunto de pasos V1–V7 que detectan la manipulación, no solo el resultado global.
 
-| Característica | Escenarios | En el trabajo |
-|---|---|---|
-| `01-manipulaciones.feature` | 1, 2, 3, 6a, 6b, C1, C2, C3 | Tablas 11 y 12 |
-| `02-saga.feature` | 4a, 4b, 5a, 5b | Tablas 11 y 12 |
-| `03-testigo.feature` | T1–T6 | Tabla 13 |
-| `04-datos-negocio.feature` | D1–D4 | Tabla 13 |
-| `05-reintentos.feature` | I1–I7 | Tabla 13 |
-| `06-entradas-invalidas.feature` | X1–X12 | Tabla 13 |
-| `07-fuera-de-orden.feature` | O1–O5 | Tabla 13 |
-| `08-ejemplo-resuelto.feature` | Codificación y resumen de E1, cadena de acumulación, efecto de una manipulación, firma y punto de referencia, árbol de Merkle, verificación paso a paso y valores A₅ publicados | Apartados 4.3.2 a 4.3.6 y anexo B |
+| Característica | Escenarios |
+|---|---|
+| `01-manipulaciones.feature` | 1, 2, 3, 6a, 6b, C1, C2, C3 |
+| `02-saga.feature` | 4a, 4b, 5a, 5b |
+| `03-testigo.feature` | T1–T6 |
+| `04-datos-negocio.feature` | D1–D4 |
+| `05-reintentos.feature` | I1–I7 |
+| `06-entradas-invalidas.feature` | X1–X12 |
+| `07-fuera-de-orden.feature` | O1–O5 |
+| `08-ejemplo-resuelto.feature` | Codificación y resumen de E1, cadena de acumulación, efecto de una manipulación, firma y punto de referencia, árbol de Merkle, verificación paso a paso y valores A₅ publicados |
 
 El ejemplo resuelto recalcula en los pasos, de forma independiente de `marco.ts`, las codificaciones de cada campo, los nodos del árbol y el recorrido de la prueba de inclusión, y los contrasta con lo que producen los componentes del marco.
 
-Para comprobar que las pruebas detectan defectos, y no solo confirman el comportamiento actual, se probaron dos mutantes del verificador: con la comprobación causal V4 desactivada fallan 6 escenarios, y con el prefijo «ACU» de la ecuación 5 cambiado fallan los 6 que fijan valores concretos. Con el código original pasan los 50.
+Para comprobar que las pruebas detectan defectos, y no solo confirman el comportamiento actual, se probaron dos mutantes del verificador: con la comprobación causal V4 desactivada fallan 6 escenarios, y con el prefijo «ACU» de la acumulación cambiado fallan los 6 que fijan valores concretos. Con el código original pasan los 50.
 
 ## Análisis estático
 
@@ -92,11 +88,11 @@ En el código del marco no hay aserciones no nulas: los valores opcionales se co
 
 ## Integración continua
 
-El flujo [`../.github/workflows/pruebas.yml`](../.github/workflows/pruebas.yml) se ejecuta en cada push en Linux, Windows y macOS. Comprueba los tipos, ejecuta ESLint y Ruff, las pruebas E2E, el programa de evaluación y la comparación de vectores con Python, y publica `informes/` y `resultados/` como artefactos de cada ejecución.
+El flujo [`../.github/workflows/pruebas.yml`](../.github/workflows/pruebas.yml) se ejecuta en cada push en Linux, Windows y macOS. Comprueba los tipos, ejecuta ESLint y Ruff, las pruebas E2E, el programa de evaluación y la comparación de vectores con Python, y publica `informes/`, `resultados/` y `vectores/` como artefactos de cada ejecución.
 
-## Decisiones de diseño (observaciones de la segunda entrega)
+## Decisiones de diseño
 
-### Obs. 1: tres resultados de verificación
+### Tres resultados de verificación
 
 Cada paso V1–V7 termina en uno de estos estados:
 
@@ -130,7 +126,7 @@ V1 distingue un compromiso **no disponible** de uno **inválido**:
 
 Sin K_t, V5 también queda SIN_EVIDENCIA: Aₙ se puede recalcular, pero no hay un valor comprometido con el que compararlo.
 
-### Obs. 2: separación entre datos de negocio y evidencias (RNF-06)
+### Separación entre datos de negocio y evidencias (RNF-06)
 
 - **Estructura local**: `ServicioEmisor.almacenLocal`. Contiene los datos de negocio y no sale del servicio.
 - **Evento verificable**: `EventoVerificable = (t, e, s, τ, k, a, P, c)`, con c = H(datos). Lo construye el servicio en `emitir()` sin incluir los datos, y es lo único que firma y entrega.
@@ -139,7 +135,7 @@ Sin K_t, V5 también queda SIN_EVIDENCIA: Aₙ se puede recalcular, pero no hay 
 - **Limitación (D4)**: un resumen no oculta datos predecibles. Probando valores de riesgo de 0,00 a 1,00, el resumen c de E3 se invierte en 13 intentos. El modelo protege la integridad de los datos, no su confidencialidad frente a ataques por diccionario. La mitigación habitual es un compromiso con un valor secreto aleatorio, c = H(r || datos) o HMAC, que el servicio conserva junto a los datos y entrega al auditor para V7. No se adopta por defecto para conservar los vectores publicados; queda descrita como extensión.
 - La V7 opcional sigue disponible: el auditor obtiene los datos del servicio (`ServicioEmisor.datos`) y los compara con c.
 
-### Obs. 3: reglas de reintento (RF-05, V6)
+### Reglas de reintento (RF-05, V6)
 
 Para cada clave de operación k, con el conjunto de intentos I_k:
 
@@ -155,7 +151,7 @@ Tratamiento de los casos especiales:
 - **Llegadas fuera de orden entre intentos**: no se exige un orden de registro entre ellos. Con una entrega «al menos una vez» pueden llegar desordenados, y la numeración se comprueba sobre el conjunto ordenado (I6).
 - **Huecos y numeración que no empieza en 1**: dan INVÁLIDO. Con Transactional Outbox, todo intento ejecutado queda en la tabla de salida y termina entregándose, así que un hueco en una transacción cerrada y anclada solo se explica por un evento eliminado o no emitido.
 
-### Obs. 4: manejo de errores
+### Manejo de errores
 
 Ninguna función lanza excepciones ante entradas inválidas: el registro responde con un estado y un motivo, y el verificador con un informe. Como última defensa, el verificador convierte cualquier excepción inesperada en INVÁLIDO en V2.
 
@@ -170,7 +166,7 @@ Ninguna función lanza excepciones ante entradas inválidas: el registro respond
 | D4. Evento mal formado | RECHAZADO «estructura no conforme» (X10) | V2 «entrada mal formada»; V3–V7 OMITIDO (X9 y X11) |
 | Cierre de una transacción desconocida | Error controlado (X12) | — |
 
-### Obs. 7 (parte del prototipo): eventos que llegan antes que sus dependencias
+### Eventos que llegan antes que sus dependencias
 
 1. Si faltan dependencias de un evento con estructura y firma válidas, el registro lo deja PENDIENTE. Antes comprueba la firma, para no ocupar la cola con eventos falsos.
 2. Cada vez que acepta un evento, vuelve a evaluar los pendientes hasta que ninguno pueda aceptarse. Los liberados se incorporan a la cadena en el orden de aceptación.
@@ -180,6 +176,4 @@ Ninguna función lanza excepciones ante entradas inválidas: el registro respond
 
 ## Resultados
 
-Los 50 escenarios E2E pasan (`informes/resumen.md`, con el detalle de cada paso en `informes/e2e.html`). Los 55 casos del programa de evaluación producen el resultado esperado (`resultados/resultados.md`). Entre ellos están los ocho vectores de regresión, los escenarios 1–6b y las pruebas C1–C3 de la segunda entrega, y 35 casos nuevos: la respuesta del registro a la reentrega (4a-r), T1–T6, D1–D4, I1–I7, X1–X12 y O1–O5.
-
-Cambio de resultado respecto de la segunda entrega: **6a pasa de VÁLIDO a NO_VERIFICABLE**. Los demás escenarios mantienen su resultado, sus pasos fallidos y sus valores Aₙ.
+Los 50 escenarios E2E pasan (resumen en `informes/resumen.md` y detalle de cada paso en `informes/e2e.html`) y los 55 casos del programa de evaluación producen el resultado esperado (`resultados/resultados.md`). La integración continua genera estos informes en cada ejecución y los publica como artefactos.
